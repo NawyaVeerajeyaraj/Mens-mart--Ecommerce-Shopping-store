@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Men's Mart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .card p {
+            color: #172554;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .links {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .links a,
+        .logout-button {
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .links a:hover,
+        .logout-button:hover {
+            background: #1e40af;
+        }
+
+        #dashboardMessage {
+            color: #64748b;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Men's Mart Admin Dashboard</h1>
+
+    <p class="subtitle">
+        Welcome! Manage your online clothing store here.
+    </p>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Total Products</h3>
+            <p id="totalProducts">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <p id="totalOrders">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <p id="pendingOrders">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Sales</h3>
+            <p id="totalSales">₹0</p>
+        </div>
+
+    </div>
+
+    <p id="dashboardMessage">Checking admin login...</p>
+
+    <div class="links">
+
+        <a href="products.html">Manage Products</a>
+
+        <a href="orders.html">Manage Orders</a>
+
+        <a href="../index.html">View Customer Website</a>
+
+        <button class="logout-button" id="logoutButton">
+            Logout
+        </button>
+
+    </div>
+
+    <script type="module">
+
+        import { db, auth } from "../js/firebase.js";
+
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        import {
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+        // Registered Admin UID
+
+        const ADMIN_UID = "7ygNDPZiJ4Px80aHDR25mYUeykH3";
+
+
+        // Check Firebase admin login
+
+        onAuthStateChanged(auth, async (user) => {
+
+            if (user && user.uid === ADMIN_UID) {
+
+                sessionStorage.setItem("adminLoggedIn", "true");
+
+                loadDashboard();
+
+            } else {
+
+                sessionStorage.removeItem("adminLoggedIn");
+
+                if (user) {
+                    await signOut(auth);
+                }
+
+                window.location.href = "login.html";
+
+            }
+
+        });
+
+
+        // Load dashboard data
+
+        async function loadDashboard() {
+
+            try {
+
+                const productsSnapshot = await getDocs(
+                    collection(db, "products")
+                );
+
+                const ordersSnapshot = await getDocs(
+                    collection(db, "orders")
+                );
+
+                const totalProducts = productsSnapshot.size;
+
+                const orders = [];
+
+                ordersSnapshot.forEach((doc) => {
+                    orders.push(doc.data());
+                });
+
+                const totalOrders = orders.length;
+
+                const pendingOrders = orders.filter(order =>
+                    order.orderStatus === "Pending"
+                ).length;
+
+                const totalSales = orders
+                    .filter(order =>
+                        order.orderStatus === "Delivered"
+                    )
+                    .reduce((sum, order) => {
+
+                        return sum + Number(order.totalAmount || 0);
+
+                    }, 0);
+
+
+                document.getElementById("totalProducts").textContent =
+                    totalProducts;
+
+                document.getElementById("totalOrders").textContent =
+                    totalOrders;
+
+                document.getElementById("pendingOrders").textContent =
+                    pendingOrders;
+
+                document.getElementById("totalSales").textContent =
+                    "₹" + totalSales.toLocaleString("en-IN");
+
+                document.getElementById("dashboardMessage").textContent =
+                    "Dashboard data loaded successfully.";
+
+            } catch (error) {
+
+                console.error("Dashboard Error:", error);
+
+                document.getElementById("dashboardMessage").textContent =
+                    "Unable to load dashboard data. Please check Firebase connection and rules.";
+
+            }
+
+        }
+
+
+        // Logout
+
+        document.getElementById("logoutButton")
+            .addEventListener("click", async () => {
+
+                try {
+
+                    await signOut(auth);
+
+                    sessionStorage.removeItem("adminLoggedIn");
+
+                    window.location.href = "login.html";
+
+                } catch (error) {
+
+                    alert("Unable to logout: " + error.message);
+
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>

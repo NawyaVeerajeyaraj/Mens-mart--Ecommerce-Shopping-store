@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Men's Mart</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .products-section {
+            padding: 40px 7%;
+        }
+
+        .products-section h1 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 25px;
+        }
+
+        .filter-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .filter-section input,
+        .filter-section select {
+            padding: 12px;
+            width: 260px;
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        #products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .product-card h3 {
+            color: #172554;
+            margin: 12px 0;
+        }
+
+        .product-card p {
+            margin: 8px 0;
+        }
+
+        .product-card select,
+        .product-card button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+
+        .product-card select {
+            border: 1px solid #ccc;
+        }
+
+        .product-card button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .product-card button:hover {
+            background: #172554;
+        }
+
+        .no-products {
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MEN'S MART</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+    </nav>
+</header>
+
+<section class="products-section">
+
+    <h1>Our Products</h1>
+
+    <!-- Search and Category Filter -->
+    <div class="filter-section">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search products..."
+        >
+
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="towels">Towels</option>
+            <option value="lungis">Lungis</option>
+            <option value="shirts">Shirts</option>
+            <option value="trousers">Trousers</option>
+            <option value="cloth material">Cloth Materials</option>
+        </select>
+
+    </div>
+
+    <div id="products-container">
+        <p class="no-products">Loading products...</p>
+    </div>
+
+</section>
+
+<script type="module" src="js/products.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful | Men's Mart</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .success-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .success-header {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .success-header h1 {
+            color: #15803d;
+        }
+
+        .order-details {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .order-details h2,
+        .ordered-items h2 {
+            color: #172554;
+        }
+
+        .tracking-box {
+            background: #eff6ff;
+            border: 1px dashed #2563eb;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .tracking-code {
+            font-size: 22px;
+            font-weight: bold;
+            color: #172554;
+            word-break: break-word;
+        }
+
+        .ordered-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 21px;
+            font-weight: bold;
+            color: #172554;
+            margin-top: 20px;
+        }
+
+        .continue-btn {
+            display: block;
+            width: fit-content;
+            margin: 25px auto 0;
+            background: #172554;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .continue-btn:hover {
+            background: #2563eb;
+        }
+
+        @media(max-width: 600px) {
+            .success-container {
+                margin: 20px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MEN'S MART</div>
+</header>
+
+<div class="success-container">
+
+    <div class="success-header">
+        <h1>✓ Order Placed Successfully!</h1>
+        <p>Thank you for shopping with Men's Mart.</p>
+        <h3 id="orderId"></h3>
+        <p id="orderDate"></p>
+    </div>
+
+    <div class="tracking-box">
+        <h2>Your Tracking Code</h2>
+        <p>Save this code to check your order status later.</p>
+        <p class="tracking-code" id="trackingCode"></p>
+    </div>
+
+    <div class="order-details">
+        <h2>Customer Details</h2>
+        <p id="customerName"></p>
+        <p id="customerPhone"></p>
+        <p id="customerAddress"></p>
+        <p id="paymentMethod"></p>
+        <p><strong>Order Status: Pending</strong></p>
+    </div>
+
+    <div class="ordered-items">
+        <h2>Purchased Products</h2>
+        <div id="orderedItems"></div>
+
+        <div class="total">
+            Total Amount: ₹<span id="orderAmount">0</span>
+        </div>
+    </div>
+
+    <a href="track-order.html" class="continue-btn">
+        Track My Order
+    </a>
+
+    <a href="products.html" class="continue-btn">
+        Continue Shopping
+    </a>
+
+</div>
+
+<script>
+    const order = JSON.parse(
+        localStorage.getItem("latestOrder")
+    );
+
+    if (order) {
+
+        document.getElementById("orderId").textContent =
+            "Order ID: " + order.orderId;
+
+        document.getElementById("orderDate").textContent =
+            "Order Date: " + order.orderDate;
+
+        document.getElementById("trackingCode").textContent =
+            order.trackingCode || "Not available";
+
+        document.getElementById("customerName").textContent =
+            "Name: " + order.customerName;
+
+        document.getElementById("customerPhone").textContent =
+            "Mobile: " + order.phone;
+
+        document.getElementById("customerAddress").textContent =
+            "Address: " + order.address + ", " +
+            order.city + " - " + order.pincode;
+
+        document.getElementById("paymentMethod").textContent =
+            "Payment Method: " + order.paymentMethod;
+
+        document.getElementById("orderAmount").textContent =
+            Number(order.totalAmount).toFixed(2);
+
+        const itemsContainer =
+            document.getElementById("orderedItems");
+
+        (order.items || []).forEach(item => {
+
+            const subtotal =
+                Number(item.price) * Number(item.quantity);
+
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "ordered-item";
+
+            const name = document.createElement("h3");
+            name.textContent = item.name;
+
+            const size = document.createElement("p");
+            size.textContent =
+                "Size: " + (item.size || "Not specified");
+
+            const color = document.createElement("p");
+            color.textContent =
+                "Colour: " + (item.color || "Not specified");
+
+            const quantity = document.createElement("p");
+            quantity.textContent =
+                "Quantity: " + item.quantity;
+
+            const price = document.createElement("p");
+            price.textContent = "Price: ₹" + item.price;
+
+            const subtotalText = document.createElement("p");
+            subtotalText.textContent = "Subtotal: ₹" + subtotal;
+
+            itemDiv.append(
+                name, size, color, quantity, price, subtotalText
+            );
+
+            itemsContainer.appendChild(itemDiv);
+        });
+
+    } else {
+
+        document.querySelector(".success-container").innerHTML = `
+            <h2>No recent order found.</h2>
+            <p>Please place an order first.</p>
+            <a href="products.html" class="continue-btn">
+                Continue Shopping
+            </a>
+        `;
+    }
+</script>
+
+</body>
+</html>

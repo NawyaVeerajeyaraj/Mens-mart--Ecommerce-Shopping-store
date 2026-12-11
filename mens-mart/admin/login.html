@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Men's Mart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background: white;
+            padding: 35px;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #ddd;
+        }
+
+        h2 {
+            color: #172554;
+            text-align: center;
+        }
+
+        p {
+            color: #64748b;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        #message {
+            color: red;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <h2>Men's Mart</h2>
+        <p>Admin Login</p>
+
+        <form id="loginForm">
+
+            <label>Email Address</label>
+            <input type="email" id="email" required>
+
+            <label>Password</label>
+            <input type="password" id="password" required>
+
+            <button type="submit" id="loginButton">Login</button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+    <script type="module">
+
+        import { auth } from "../js/firebase.js";
+
+        import {
+            signInWithEmailAndPassword,
+            signOut
+         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const loginButton = document.getElementById("loginButton");
+        const ADMIN_UID = "7ygNDPZiJ4Px80aHDR25mYUeykH3";
+
+        loginForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            message.textContent = "Logging in...";
+            message.style.color = "#2563eb";
+            loginButton.disabled = true;
+
+            try {
+
+               const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+               if (userCredential.user.uid === ADMIN_UID) {
+
+               sessionStorage.setItem("adminLoggedIn", "true");
+              window.location.href = "dashboard.html";
+
+              } else {
+
+                 await signOut(auth);
+                 sessionStorage.removeItem("adminLoggedIn");
+
+                    message.style.color = "red";
+                    message.textContent = "Access denied! You are not an admin.";
+
+                   }
+            } catch (error) {
+
+                console.error(error);
+
+                message.style.color = "red";
+
+                if (error.code === "auth/invalid-credential") {
+                    message.textContent = "Invalid email or password!";
+                } else if (error.code === "auth/too-many-requests") {
+                    message.textContent = "Too many attempts. Try again later.";
+                } else {
+                    message.textContent = "Login failed: " + error.message;
+                }
+
+            } finally {
+
+                loginButton.disabled = false;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

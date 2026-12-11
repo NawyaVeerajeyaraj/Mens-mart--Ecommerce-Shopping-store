@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Men's Mart</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .checkout-section {
+            padding: 40px 7%;
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .checkout-section h1 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 30px;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .checkout-form,
+        .order-summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .checkout-form h2,
+        .order-summary h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .checkout-form label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .checkout-form input,
+        .checkout-form textarea,
+        .checkout-form select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .checkout-form textarea {
+            height: 90px;
+            resize: vertical;
+        }
+
+        .summary-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 14px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .place-order-btn:hover {
+            background: #2563eb;
+        }
+
+        .place-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+        }
+
+        @media(max-width: 650px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MEN'S MART</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+    </nav>
+</header>
+
+<section class="checkout-section">
+
+    <h1>Checkout</h1>
+
+    <div id="emptyMessage" class="empty-message" style="display:none;">
+        <h2>Your cart is empty!</h2>
+        <a href="products.html">Continue Shopping</a>
+    </div>
+
+    <div class="checkout-container" id="checkoutContainer">
+
+        <div class="checkout-form">
+
+            <h2>Delivery Details</h2>
+
+            <form id="checkoutForm">
+
+                <label for="name">Full Name</label>
+                <input type="text" id="name"
+                    placeholder="Enter your name" required>
+
+                <label for="phone">Mobile Number</label>
+                <input type="tel" id="phone"
+                    placeholder="10-digit mobile number"
+                    pattern="[6-9][0-9]{9}"
+                    maxlength="10" required>
+
+                <label for="address">House Address</label>
+                <textarea id="address"
+                    placeholder="Enter your full address"
+                    required></textarea>
+
+                <label for="city">City</label>
+                <input type="text" id="city"
+                    placeholder="Enter city" required>
+
+                <label for="pincode">Pincode</label>
+                <input type="text" id="pincode"
+                    placeholder="6-digit pincode"
+                    pattern="[0-9]{6}"
+                    maxlength="6" required>
+
+                <label for="payment">Payment Method</label>
+                <select id="payment" required>
+                    <option value="Cash on Delivery">
+                        Cash on Delivery
+                    </option>
+                </select>
+
+                <button type="submit" class="place-order-btn">
+                    Place Order
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="order-summary">
+
+            <h2>Order Summary</h2>
+
+            <div id="summaryItems"></div>
+
+            <hr>
+
+            <h3>Total: ₹<span id="grandTotal">0</span></h3>
+
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <h3>MEN'S MART</h3>
+    <p>Quality Products. Affordable Prices.</p>
+    <p>© 2026 Men's Mart</p>
+</footer>
+
+<script type="module" src="js/checkout.js"></script>
+
+</body>
+</html>

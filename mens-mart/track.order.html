@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | Men's Mart</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .tracking-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        h1, h2 { color: #172554; }
+
+        .tracking-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .tracking-container button {
+            width: 100%;
+            padding: 13px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .tracking-container button:hover {
+            background: #2563eb;
+        }
+
+        #result { margin-top: 25px; }
+
+        .status {
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MEN'S MART</div>
+</header>
+
+<div class="tracking-container">
+
+    <h1>Track Your Order</h1>
+
+    <p>Enter the tracking code provided after placing your order.</p>
+
+    <form id="trackingForm">
+
+        <label>Tracking Code</label>
+
+        <input
+            type="text"
+            id="trackingCode"
+            required
+            placeholder="Example: MM-XXXXXXXXXXXX"
+        >
+
+        <button type="submit">Track Order</button>
+
+    </form>
+
+    <div id="result"></div>
+
+    <a href="products.html" class="back-link">
+        Continue Shopping
+    </a>
+
+</div>
+
+
+<script type="module">
+
+import { db } from "./js/firebase.js";
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const form = document.getElementById("trackingForm");
+const result = document.getElementById("result");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const trackingCode =
+        document.getElementById("trackingCode").value.trim().toUpperCase();
+
+    result.textContent = "Searching for your order...";
+
+    try {
+
+        const trackingRef = doc(
+            db,
+            "orderTracking",
+            trackingCode
+        );
+
+        const trackingSnapshot = await getDoc(trackingRef);
+
+        if (!trackingSnapshot.exists()) {
+
+            result.textContent =
+                "Tracking code not found. Please check your code.";
+
+            return;
+        }
+
+        const tracking = trackingSnapshot.data();
+
+        result.innerHTML = "";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Order Tracking Details";
+
+        const idText = document.createElement("p");
+        idText.textContent = "Order ID: " + tracking.orderId;
+
+        const statusBox = document.createElement("div");
+        statusBox.className = "status";
+
+        const statusTitle = document.createElement("h3");
+        statusTitle.textContent = "Current Order Status";
+
+        const statusText = document.createElement("p");
+        statusText.textContent =
+            tracking.orderStatus || "Pending";
+
+        statusBox.append(statusTitle, statusText);
+
+        result.append(
+            heading,
+            idText,
+            statusBox
+        );
+
+    } catch (error) {
+
+        console.error("Tracking error:", error);
+
+        result.textContent =
+            "Unable to track order. Please try again later.";
+    }
+
+});
+
+</script>
+
+
+</body>
+</html>
